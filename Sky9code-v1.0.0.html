@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <!--
+    Sky9code - 9-Bit (3x3 Grid) Secret Language Scanner & Generator
+    Single-file standalone web app ready for GitHub & GitHub Pages.
+    - Zero glow / flat modern geometric UI
+    - Languages: Vietnamese (VI), English (EN), Spanish (ES)
+    - Themes: Light, Dark (slate/charcoal, never #000000), System (prefers-color-scheme)
+    - Accent colors: Yellow, Purple, Blue
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sky9code — 9-Bit Secret Code Scanner &amp; Generator</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ========================================================================
+       FLAT MODERN GEOMETRIC DESIGN TOKENS (ZERO GLOW, NO #000000, NO BRIGHT GREEN)
+       ======================================================================== */
+    :root {
+      --bg-app: #121418;
+      --bg-surface: #1A1E24;
+      --bg-surface-alt: #242A32;
+      --bg-input: #14171C;
+      --text-primary: #F2F4F8;
+      --text-secondary: #A3ACB9;
+      --text-muted: #727C8A;
+      --border-subtle: #2B323C;
+      --border-strong: #3A4350;
+
+      /* Default Accent: Blue */
+      --accent-main: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.14);
+      --accent-contrast: #F8FAFC;
+
+      /* Semantic danger (crimson/rose, never neon) */
+      --danger-main: #DC2626;
+      --danger-soft: rgba(220, 38, 38, 0.14);
+    }
+
+    html[data-theme="light"] {
+      --bg-app: #F3F5F8;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #E9EDF3;
+      --bg-input: #F8FAFC;
+      --text-primary: #151921;
+      --text-secondary: #4B5565;
+      --text-muted: #6C7686;
+      --border-subtle: #D5DCE6;
+      --border-strong: #B7C1D0;
+      --danger-main: #C81E1E;
+      --danger-soft: rgba(200, 30, 30, 0.10);
+    }
+
+    html[data-theme="dark"] {
+      --bg-app: #121418;
+      --bg-surface: #1A1E24;
+      --bg-surface-alt: #242A32;
+      --bg-input: #14171C;
+      --text-primary: #F2F4F8;
+      --text-secondary: #A3ACB9;
+      --text-muted: #727C8A;
+      --border-subtle: #2B323C;
+      --border-strong: #3A4350;
+      --danger-main: #E04848;
+      --danger-soft: rgba(224, 72, 72, 0.14);
+    }
+
+    /* Accent Palettes */
+    html[data-accent="yellow"] {
+      --accent-main: #EAB308;
+      --accent-hover: #CA8A04;
+      --accent-soft: rgba(234, 179, 8, 0.16);
+      --accent-contrast: #16181D;
+    }
+
+    html[data-accent="purple"] {
+      --accent-main: #8B5CF6;
+      --accent-hover: #7C3AED;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-contrast: #F8FAFC;
+    }
+
+    html[data-accent="blue"] {
+      --accent-main: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.15);
+      --accent-contrast: #F8FAFC;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .app-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+
+    .app-surface-alt {
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border-subtle);
+    }
+
+    .app-input {
+      background-color: var(--bg-input);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .app-input:focus {
+      border-color: var(--accent-main);
+      outline: none;
+    }
+
+    .text-sec {
+      color: var(--text-secondary);
+    }
+
+    .text-mut {
+      color: var(--text-muted);
+    }
+
+    .border-sub {
+      border-color: var(--border-subtle);
+    }
+
+    .border-str {
+      border-color: var(--border-strong);
+    }
+
+    .btn-accent {
+      background-color: var(--accent-main);
+      color: var(--accent-contrast);
+      border: 1px solid var(--accent-main);
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .text-accent-val {
+      color: var(--accent-main);
+    }
+
+    .border-accent-val {
+      border-color: var(--accent-main);
+    }
+
+    .bg-accent-soft {
+      background-color: var(--accent-soft);
+    }
+
+    /* Flat Slider (No Glow) */
+    input[type="range"].flat-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    input[type="range"].flat-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      background: var(--accent-main);
+      border: 2px solid var(--bg-surface);
+      cursor: pointer;
+    }
+
+    input[type="range"].flat-slider::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 2px;
+      background: var(--accent-main);
+      border: 2px solid var(--bg-surface);
+      cursor: pointer;
+    }
+
+    /* Flat Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-app);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-main);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none sm:select-auto">
+
+  <!-- ======================================================================
+       TOAST BANNER (FLAT, NO GLOW, NO alert())
+       ====================================================================== -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-md border text-xs font-semibold tracking-wide pointer-events-none whitespace-nowrap"></div>
+
+  <!-- ======================================================================
+       FIRST-TIME INTRO / ONBOARDING MODAL
+       ====================================================================== -->
+  <div id="introModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4" style="background-color: rgba(18, 20, 24, 0.88);">
+    <div class="w-full max-w-md app-surface border border-str rounded-md overflow-hidden">
+      <!-- Intro Top Bar & Step Progress -->
+      <div class="px-5 pt-4 pb-3 border-b border-sub flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 btn-accent rounded-sm grid grid-cols-3 gap-0.5 p-1">
+            <span class="bg-current"></span>
+            <span class="border border-current"></span>
+            <span class="bg-current"></span>
+            <span class="border border-current"></span>
+            <span class="bg-current"></span>
+            <span class="border border-current"></span>
+            <span class="bg-current"></span>
+            <span class="bg-current"></span>
+            <span class="border border-current"></span>
+          </div>
+          <span class="font-bold text-sm tracking-tight">Sky9code</span>
+        </div>
+
+        <div class="flex items-center gap-1.5" id="introStepDots">
+          <span class="h-1.5 w-6 rounded-sm" style="background-color: var(--accent-main);"></span>
+          <span class="h-1.5 w-6 rounded-sm app-surface-alt"></span>
+          <span class="h-1.5 w-6 rounded-sm app-surface-alt"></span>
+        </div>
+      </div>
+
+      <!-- STEP 1: Welcome & Language Selection -->
+      <div id="introStep1" class="p-5 space-y-4">
+        <div class="space-y-1.5">
+          <p id="introStep1Tag" class="text-[11px] font-mono uppercase tracking-wider text-accent-val font-semibold">BƯỚC 1 / 3</p>
+          <h2 id="introWelcomeTitle" class="text-xl font-bold tracking-tight">Chào mừng đến Sky9code</h2>
+          <p id="introWelcomeDesc" class="text-xs text-sec leading-relaxed">
+            Trình quét và tạo mã ngôn ngữ bí mật dạng lưới 9 ô (3×3, 9-bit). Chọn ngôn ngữ sử dụng:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-lang-choice="vi" class="intro-lang-btn w-full p-3 rounded-md border text-left flex items-center justify-between transition">
+            <div>
+              <div class="text-sm font-semibold">Tiếng Việt</div>
+              <div class="text-[11px] text-mut">Vietnamese</div>
+            </div>
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-sm app-surface-alt">VI</span>
+          </button>
+
+          <button type="button" data-lang-choice="en" class="intro-lang-btn w-full p-3 rounded-md border text-left flex items-center justify-between transition">
+            <div>
+              <div class="text-sm font-semibold">English</div>
+              <div class="text-[11px] text-mut">Tiếng Anh</div>
+            </div>
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-sm app-surface-alt">EN</span>
+          </button>
+
+          <button type="button" data-lang-choice="es" class="intro-lang-btn w-full p-3 rounded-md border text-left flex items-center justify-between transition">
+            <div>
+              <div class="text-sm font-semibold">Español</div>
+              <div class="text-[11px] text-mut">Spanish / Tiếng Tây Ban Nha</div>
+            </div>
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-sm app-surface-alt">ES</span>
+          </button>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" id="btnIntroNext1" class="px-5 py-2.5 rounded-md btn-accent text-xs font-bold uppercase tracking-wider transition">
+            Tiếp tục
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Theme & Accent Color -->
+      <div id="introStep2" class="hidden p-5 space-y-4">
+        <div class="space-y-1">
+          <p id="introStep2Tag" class="text-[11px] font-mono uppercase tracking-wider text-accent-val font-semibold">BƯỚC 2 / 3</p>
+          <h2 id="introStyleTitle" class="text-xl font-bold tracking-tight">Chế độ nền &amp; màu giao diện</h2>
+          <p id="introStyleDesc" class="text-xs text-sec">Tùy chỉnh giao diện sáng/tối và màu nhấn phẳng, không hiệu ứng phát sáng.</p>
+        </div>
+
+        <!-- Theme Mode -->
+        <div class="space-y-1.5">
+          <label id="introThemeLabel" class="block text-xs font-semibold text-sec">Chế độ nền</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-theme-choice="light" class="theme-choice-btn p-2.5 rounded-md border text-center text-xs font-semibold transition">
+              <span id="lblThemeLight">Trắng</span>
+            </button>
+            <button type="button" data-theme-choice="dark" class="theme-choice-btn p-2.5 rounded-md border text-center text-xs font-semibold transition">
+              <span id="lblThemeDark">Đen</span>
+            </button>
+            <button type="button" data-theme-choice="system" class="theme-choice-btn p-2.5 rounded-md border text-center text-xs font-semibold transition">
+              <span id="lblThemeSystem">Theo máy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Accent Color -->
+        <div class="space-y-1.5">
+          <label id="introAccentLabel" class="block text-xs font-semibold text-sec">Màu giao diện</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-accent-choice="yellow" class="accent-choice-btn p-2.5 rounded-md border flex items-center justify-center gap-2 text-xs font-semibold transition">
+              <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background-color: #EAB308;"></span>
+              <span id="lblAccentYellow">Vàng</span>
+            </button>
+            <button type="button" data-accent-choice="purple" class="accent-choice-btn p-2.5 rounded-md border flex items-center justify-center gap-2 text-xs font-semibold transition">
+              <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background-color: #8B5CF6;"></span>
+              <span id="lblAccentPurple">Tím</span>
+            </button>
+            <button type="button" data-accent-choice="blue" class="accent-choice-btn p-2.5 rounded-md border flex items-center justify-center gap-2 text-xs font-semibold transition">
+              <span class="w-3.5 h-3.5 rounded-sm inline-block" style="background-color: #2563EB;"></span>
+              <span id="lblAccentBlue">Xanh dương</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" id="btnIntroBack2" class="px-4 py-2.5 rounded-md app-surface-alt border text-xs font-semibold transition">
+            Quay lại
+          </button>
+          <button type="button" id="btnIntroNext2" class="px-5 py-2.5 rounded-md btn-accent text-xs font-bold uppercase tracking-wider transition">
+            Tiếp tục
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: How 9-Dot Sampling Works -->
+      <div id="introStep3" class="hidden p-5 space-y-4">
+        <div class="space-y-1">
+          <p id="introStep3Tag" class="text-[11px] font-mono uppercase tracking-wider text-accent-val font-semibold">BƯỚC 3 / 3</p>
+          <h2 id="introHowTitle" class="text-xl font-bold tracking-tight">Cách đọc lưới 9 chấm tròn</h2>
+          <p id="introHowDesc" class="text-xs text-sec leading-relaxed">
+            9 chấm tròn căn vào 9 ô vuông (trái sang phải, trên xuống dưới): vùng tối/đen = <strong class="text-accent-val font-mono">1</strong>, vùng sáng/trắng = <strong class="font-mono">0</strong>.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center gap-5 py-2">
+          <div class="w-36 aspect-square app-input border border-str rounded-md p-2 grid grid-cols-3 gap-1.5">
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full btn-accent flex items-center justify-center font-mono text-[9px] font-bold">1</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full border-2 border-str app-surface flex items-center justify-center font-mono text-[9px] font-bold">0</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full btn-accent flex items-center justify-center font-mono text-[9px] font-bold">1</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full border-2 border-str app-surface flex items-center justify-center font-mono text-[9px] font-bold">0</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full btn-accent flex items-center justify-center font-mono text-[9px] font-bold">1</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full border-2 border-str app-surface flex items-center justify-center font-mono text-[9px] font-bold">0</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full btn-accent flex items-center justify-center font-mono text-[9px] font-bold">1</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full btn-accent flex items-center justify-center font-mono text-[9px] font-bold">1</span></div>
+            <div class="border border-sub flex items-center justify-center"><span class="w-4 h-4 rounded-full border-2 border-str app-surface flex items-center justify-center font-mono text-[9px] font-bold">0</span></div>
+          </div>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full btn-accent inline-flex items-center justify-center font-mono text-[9px] font-bold">1</span>
+              <span id="introLegendDark" class="text-sec">Tối / Đen = 1</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full border-2 border-str app-surface inline-flex items-center justify-center font-mono text-[9px] font-bold">0</span>
+              <span id="introLegendLight" class="text-sec">Sáng / Trắng = 0</span>
+            </div>
+            <div class="pt-1 font-mono text-[11px] text-mut">2^9 = 512 codes</div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between">
+          <button type="button" id="btnIntroBack3" class="px-4 py-2.5 rounded-md app-surface-alt border text-xs font-semibold transition">
+            Quay lại
+          </button>
+          <button type="button" id="btnFinishIntro" class="px-5 py-2.5 rounded-md btn-accent text-xs font-bold uppercase tracking-wider transition">
+            Bắt đầu dùng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       SETTINGS DRAWER / MODAL (LANGUAGE, THEME, ACCENT ANYTIME)
+       ====================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4" style="background-color: rgba(18, 20, 24, 0.78);">
+    <div class="w-full max-w-md app-surface border border-str rounded-t-md sm:rounded-md p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-sub pb-3">
+        <h2 id="settingsTitle" class="text-sm font-bold uppercase tracking-wider">Cài đặt giao diện</h2>
+        <button type="button" id="btnCloseSettings" class="px-2.5 py-1 rounded-sm app-surface-alt border text-xs font-semibold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="space-y-1.5">
+        <label id="settingsLangLabel" class="block text-xs font-semibold text-sec">Ngôn ngữ / Language / Idioma</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-lang-choice="vi" class="set-lang-btn py-2 px-2 rounded-md border text-xs font-semibold">Tiếng Việt</button>
+          <button type="button" data-lang-choice="en" class="set-lang-btn py-2 px-2 rounded-md border text-xs font-semibold">English</button>
+          <button type="button" data-lang-choice="es" class="set-lang-btn py-2 px-2 rounded-md border text-xs font-semibold">Español</button>
+        </div>
+      </div>
+
+      <!-- Theme Selector -->
+      <div class="space-y-1.5">
+        <label id="settingsThemeLabel" class="block text-xs font-semibold text-sec">Chế độ nền</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-theme-choice="light" class="theme-choice-btn py-2 px-2 rounded-md border text-xs font-semibold"><span class="lbl-theme-light">Trắng</span></button>
+          <button type="button" data-theme-choice="dark" class="theme-choice-btn py-2 px-2 rounded-md border text-xs font-semibold"><span class="lbl-theme-dark">Đen</span></button>
+          <button type="button" data-theme-choice="system" class="theme-choice-btn py-2 px-2 rounded-md border text-xs font-semibold"><span class="lbl-theme-system">Theo máy</span></button>
+        </div>
+      </div>
+
+      <!-- Accent Selector -->
+      <div class="space-y-1.5">
+        <label id="settingsAccentLabel" class="block text-xs font-semibold text-sec">Màu giao diện</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-accent-choice="yellow" class="accent-choice-btn py-2 px-2 rounded-md border flex items-center justify-center gap-1.5 text-xs font-semibold">
+            <span class="w-3 h-3 rounded-sm" style="background-color: #EAB308;"></span>
+            <span class="lbl-accent-yellow">Vàng</span>
+          </button>
+          <button type="button" data-accent-choice="purple" class="accent-choice-btn py-2 px-2 rounded-md border flex items-center justify-center gap-1.5 text-xs font-semibold">
+            <span class="w-3 h-3 rounded-sm" style="background-color: #8B5CF6;"></span>
+            <span class="lbl-accent-purple">Tím</span>
+          </button>
+          <button type="button" data-accent-choice="blue" class="accent-choice-btn py-2 px-2 rounded-md border flex items-center justify-center gap-1.5 text-xs font-semibold">
+            <span class="w-3 h-3 rounded-sm" style="background-color: #2563EB;"></span>
+            <span class="lbl-accent-blue">Xanh dương</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-sub flex items-center justify-between gap-2">
+        <button type="button" id="btnReplayIntroFromSettings" class="px-3.5 py-2 rounded-md app-surface-alt border text-xs font-semibold">
+          Xem lại Intro
+        </button>
+        <button type="button" id="btnDoneSettings" class="px-5 py-2 rounded-md btn-accent text-xs font-bold uppercase tracking-wider">
+          Xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       TOP HEADER
+       ====================================================================== -->
+  <header class="sticky top-0 z-30 app-surface border-b px-4 py-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Squared 3x3 Sky9code Mark -->
+        <div class="w-8 h-8 rounded-sm btn-accent grid grid-cols-3 gap-0.5 p-1 flex-shrink-0">
+          <span class="bg-current"></span>
+          <span class="border border-current"></span>
+          <span class="bg-current"></span>
+          <span class="border border-current"></span>
+          <span class="bg-current"></span>
+          <span class="border border-current"></span>
+          <span class="bg-current"></span>
+          <span class="bg-current"></span>
+          <span class="border border-current"></span>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm font-bold tracking-tight leading-none">Sky9code</h1>
+          <p id="headerSubtitle" class="text-[11px] text-mut mt-0.5 truncate">Lưới 9 ô · 9-bit</p>
+        </div>
+      </div>
+
+      <!-- Quick Language Cycle + Settings Button -->
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button type="button" id="btnQuickLang" class="px-2.5 py-1.5 rounded-sm app-surface-alt border font-mono text-xs font-bold transition" title="Switch Language">
+          VI
+        </button>
+        <button type="button" id="btnOpenSettings" class="px-2.5 py-1.5 rounded-sm app-surface-alt border text-xs font-semibold flex items-center gap-1.5 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span id="btnSettingsText">Cài đặt</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN CONTENT
+       ====================================================================== -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24">
+
+    <!-- ==================== TAB 1: SCANNER ==================== -->
+    <section id="tab-scanner" class="space-y-3.5">
+
+      <!-- Camera / Image Viewport -->
+      <div id="viewportCard" class="relative w-full aspect-square sm:aspect-[4/3] app-surface border rounded-md overflow-hidden">
+        <video id="cameraVideo" class="absolute inset-0 w-full h-full object-cover" autoplay playsinline muted></video>
+        <img id="uploadedImagePreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Uploaded 9-bit code" />
+        <canvas id="sampleCanvas" class="hidden"></canvas>
+
+        <!-- Placeholder when camera off -->
+        <div id="cameraPlaceholder" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-5 text-center app-surface">
+          <div class="w-12 h-12 rounded-sm app-input border border-str flex items-center justify-center mb-3 text-accent-val">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <p id="cameraStatusText" class="text-sm font-semibold mb-1">Camera đang tắt</p>
+          <p id="cameraErrorSubtext" class="text-xs text-sec max-w-xs mb-4">
+            Bật camera để căn 9 chấm tròn vào ô đen trắng, hoặc tải ảnh lên để thử.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" id="btnStartCamera" class="px-4 py-2 rounded-sm btn-accent font-semibold text-xs uppercase tracking-wider transition">
+              Bật Camera
+            </button>
+            <label id="btnUploadPlaceholder" class="px-4 py-2 rounded-sm app-surface-alt border font-semibold text-xs cursor-pointer transition">
+              Tải ảnh lên
+              <input id="imageUploadInput" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- 3x3 Guide Box & 9 Circular Sampling Dots (Flat, Zero Glow) -->
+        <div id="scannerOverlay" class="hidden absolute inset-0 z-10 pointer-events-none flex items-center justify-center">
+          <div id="guideBox" class="relative w-[64%] max-w-[250px] aspect-square border-2 border-accent-val grid grid-cols-3 grid-rows-3" style="background-color: rgba(18, 20, 24, 0.22);">
+            <!-- Crisp squared corner markers -->
+            <span class="absolute -top-1 -left-1 w-3.5 h-3.5 border-t-4 border-l-4 border-accent-val"></span>
+            <span class="absolute -top-1 -right-1 w-3.5 h-3.5 border-t-4 border-r-4 border-accent-val"></span>
+            <span class="absolute -bottom-1 -left-1 w-3.5 h-3.5 border-b-4 border-l-4 border-accent-val"></span>
+            <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 border-b-4 border-r-4 border-accent-val"></span>
+          </div>
+        </div>
+
+        <!-- Mode Indicator -->
+        <div id="liveBadge" class="hidden absolute top-2.5 left-2.5 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-sm app-surface border text-[11px] font-mono font-semibold">
+          <span class="w-2 h-2 rounded-full inline-block" style="background-color: var(--accent-main);"></span>
+          <span id="liveBadgeText">LIVE</span>
+        </div>
+
+        <!-- Camera Controls -->
+        <div id="cameraControlsBar" class="hidden absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+          <label id="btnUploadBar" class="p-2 rounded-sm app-surface border text-xs font-semibold cursor-pointer transition" title="Upload image">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="1"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <input id="imageUploadInput2" type="file" accept="image/*" class="hidden" />
+          </label>
+
+          <button type="button" id="btnTorch" class="hidden p-2 rounded-sm app-surface border text-xs font-semibold transition" title="Flashlight">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </button>
+
+          <button type="button" id="btnFlipCamera" class="p-2 rounded-sm app-surface border text-xs font-semibold transition" title="Flip camera">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M23 4v6h-6"></path>
+              <path d="M1 20v-6h6"></path>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="btnStopCamera" class="p-2 rounded-sm app-surface border text-xs font-semibold transition" style="color: var(--danger-main); border-color: var(--danger-main);" title="Stop camera">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Readout & Threshold Card -->
+      <div class="app-surface border rounded-md p-3.5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div id="lblBinaryStream" class="text-[10px] font-mono uppercase tracking-wider text-mut">CHUỖI 9-BIT</div>
+            <div id="liveBitsText" class="font-mono text-lg font-bold text-accent-val tracking-wider mt-0.5">000 000 000</div>
+            <div class="text-xs text-sec mt-0.5">
+              <span id="lblDecimal">Thập phân</span>: <span id="liveDecimalText" class="font-mono font-bold">0</span> / 511
+            </div>
+          </div>
+
+          <div class="w-16 h-16 rounded-sm app-input border border-str flex flex-col items-center justify-center flex-shrink-0">
+            <span id="lblCharBox" class="text-[9px] font-mono uppercase text-mut leading-none mb-1">KÝ TỰ</span>
+            <span id="liveCharText" class="text-xl font-bold leading-none">-</span>
+          </div>
+        </div>
+
+        <!-- Brightness Threshold -->
+        <div class="pt-2.5 border-t border-sub space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="lblThreshold" class="font-medium text-sec">Ngưỡng sáng / tối</span>
+            <div class="flex items-center gap-2">
+              <span id="thresholdValue" class="font-mono font-bold text-accent-val">120</span>
+              <button type="button" id="btnAutoThreshold" class="px-2 py-0.5 rounded-sm app-surface-alt border text-[11px] font-semibold transition">
+                Tự động
+              </button>
+            </div>
+          </div>
+          <input id="thresholdSlider" type="range" min="20" max="235" value="120" class="flat-slider" />
+          <div class="flex justify-between text-[10px] text-mut">
+            <span id="lblThreshDarkSide">Nhạy tối hơn</span>
+            <span id="lblThreshLightSide">Nhạy sáng hơn</span>
+          </div>
+        </div>
+
+        <button type="button" id="btnCaptureChar" class="w-full py-2.5 rounded-sm btn-accent font-bold text-xs uppercase tracking-wider transition">
+          Ghi nhận ký tự
+        </button>
+      </div>
+
+      <!-- Decoded Output -->
+      <div class="app-surface border rounded-md p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="lblDecodedText" class="text-xs font-semibold text-sec">Văn bản đã giải mã</span>
+          <span id="outputLength" class="text-[11px] font-mono text-mut">0</span>
+        </div>
+        <div id="decodedOutput" class="min-h-[52px] p-2.5 rounded-sm app-input border font-mono text-sm break-words whitespace-pre-wrap select-all"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" id="btnBackspace" class="py-2 rounded-sm app-surface-alt border text-xs font-semibold transition">
+            Xóa lùi
+          </button>
+          <button type="button" id="btnClearOutput" class="py-2 rounded-sm border text-xs font-semibold transition" style="background-color: var(--danger-soft); color: var(--danger-main); border-color: var(--danger-main);">
+            Xóa hết
+          </button>
+          <button type="button" id="btnCopyOutput" class="py-2 rounded-sm btn-accent text-xs font-bold transition">
+            Sao chép
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: GENERATOR ==================== -->
+    <section id="tab-generator" class="hidden space-y-3.5">
+      <div class="app-surface border rounded-md p-4 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="genManualTitle" class="text-sm font-bold">Tạo mã 9 ô thủ công</h2>
+            <p id="genManualDesc" class="text-xs text-sec">Chạm ô để đổi Đen (1) / Trắng (0)</p>
+          </div>
+          <button type="button" id="btnResetGenGrid" class="px-3 py-1.5 rounded-sm app-surface-alt border text-xs font-semibold transition">
+            Đặt lại
+          </button>
+        </div>
+
+        <div class="flex justify-center py-1">
+          <div id="genGrid" class="w-52 aspect-square grid grid-cols-3 gap-1.5 p-2 rounded-sm app-input border"></div>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-sm app-input border">
+          <div>
+            <div id="lblGenCode" class="text-[10px] font-mono uppercase text-mut">MÃ 9-BIT</div>
+            <div class="font-mono text-sm font-bold text-accent-val mt-0.5">
+              <span id="genBitsText">000 000 000</span>
+              <span class="text-mut text-xs font-normal ml-1">#<span id="genDecimalText">0</span></span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="lblGenMapped" class="text-[10px] font-mono uppercase text-mut">KÝ TỰ</div>
+            <div id="genCharText" class="text-lg font-bold mt-0.5">?</div>
+          </div>
+        </div>
+
+        <button type="button" id="btnDownloadSinglePng" class="w-full py-2.5 rounded-sm btn-accent font-bold text-xs uppercase tracking-wider transition">
+          Tải ảnh PNG
+        </button>
+      </div>
+
+      <!-- Sequence Generator -->
+      <div class="app-surface border rounded-md p-4 space-y-3">
+        <div>
+          <h2 id="genSeqTitle" class="text-sm font-bold">Mã hóa chuỗi ký tự</h2>
+          <p id="genSeqDesc" class="text-xs text-sec mt-0.5">Chạm vào từng ô mã để tải PNG</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="genTextInput" type="text" placeholder="HELLO 123" class="flex-1 px-3 py-2 rounded-sm app-input border text-xs font-mono uppercase" />
+          <button type="button" id="btnGenerateSequence" class="px-4 py-2 rounded-sm btn-accent font-bold text-xs uppercase tracking-wider whitespace-nowrap transition">
+            Tạo
+          </button>
+        </div>
+        <div id="genSequenceCards" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MAPPING TABLE ==================== -->
+    <section id="tab-mapping" class="hidden space-y-3.5">
+      <div class="app-surface border rounded-md p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="mapTitle" class="text-sm font-bold">Bảng mã 9-bit</h2>
+          <span id="mappingCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-sm app-input border text-accent-val font-semibold">0</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="mapKeyInput" type="text" placeholder="0-511 / 9-bit" class="sm:col-span-2 px-3 py-2 rounded-sm app-input border text-xs font-mono" />
+          <input id="mapValInput" type="text" placeholder="A / WORD" class="px-3 py-2 rounded-sm app-input border text-xs" />
+        </div>
+
+        <div class="flex gap-2">
+          <button type="button" id="btnSaveMapEntry" class="flex-1 py-2 rounded-sm btn-accent font-bold text-xs uppercase tracking-wider transition">
+            Lưu quy tắc
+          </button>
+          <button type="button" id="btnResetDefaultMap" class="px-3 py-2 rounded-sm border text-xs font-semibold transition" style="background-color: var(--danger-soft); color: var(--danger-main); border-color: var(--danger-main);">
+            Mặc định
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2 border-t border-sub">
+          <button type="button" id="btnExportJson" class="flex-1 py-2 rounded-sm app-surface-alt border text-xs font-semibold transition">
+            Xuất JSON
+          </button>
+          <label id="btnImportJsonLabel" class="flex-1 py-2 rounded-sm app-surface-alt border text-xs font-semibold text-center cursor-pointer transition">
+            Nhập JSON
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="app-surface border rounded-md p-4 space-y-2.5">
+        <input id="mapSearchInput" type="text" placeholder="Tìm..." class="w-full px-3 py-2 rounded-sm app-input border text-xs" />
+        <div class="max-h-[360px] overflow-y-auto rounded-sm border border-sub">
+          <table class="w-full text-left text-xs">
+            <thead class="sticky top-0 app-surface-alt text-sec border-b border-sub">
+              <tr>
+                <th id="thDec" class="py-2 px-2.5 font-mono font-semibold">#</th>
+                <th id="thBits" class="py-2 px-2.5 font-mono font-semibold">9-BIT</th>
+                <th id="thChar" class="py-2 px-2.5 font-semibold">KÝ TỰ</th>
+                <th id="thDel" class="py-2 px-2.5 text-right font-semibold">XÓA</th>
+              </tr>
+            </thead>
+            <tbody id="mappingTableBody" class="divide-y divide-[var(--border-subtle)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GUIDE ==================== -->
+    <section id="tab-guide" class="hidden space-y-3.5">
+      <div class="app-surface border rounded-md p-4 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="guideTitle" class="text-sm font-bold">Hướng dẫn quét 9 ô</h2>
+          <button type="button" id="btnReplayIntroGuide" class="px-3 py-1.5 rounded-sm app-surface-alt border text-xs font-semibold">
+            Xem lại Intro
+          </button>
+        </div>
+
+        <p id="guideOrderDesc" class="text-xs text-sec leading-relaxed">
+          Đọc từ trái sang phải, từ trên xuống dưới theo thứ tự <span class="font-mono text-accent-val font-bold">B1 → B9</span>.
+        </p>
+
+        <!-- 3x3 Diagram (Zero Glow) -->
+        <div class="flex flex-col items-center py-1">
+          <div class="w-48 aspect-square grid grid-cols-3 gap-1.5 p-2 rounded-sm app-input border">
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full btn-accent mb-1"></span><span class="text-[10px] font-mono">B1</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full border-2 border-str mb-1"></span><span class="text-[10px] font-mono">B2</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full btn-accent mb-1"></span><span class="text-[10px] font-mono">B3</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full border-2 border-str mb-1"></span><span class="text-[10px] font-mono">B4</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full btn-accent mb-1"></span><span class="text-[10px] font-mono">B5</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full border-2 border-str mb-1"></span><span class="text-[10px] font-mono">B6</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full btn-accent mb-1"></span><span class="text-[10px] font-mono">B7</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full btn-accent mb-1"></span><span class="text-[10px] font-mono">B8</span></div>
+            <div class="app-surface border flex flex-col items-center justify-center"><span class="w-3 h-3 rounded-full border-2 border-str mb-1"></span><span class="text-[10px] font-mono">B9</span></div>
+          </div>
+
+          <div class="flex items-center gap-5 mt-3 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full btn-accent inline-block"></span>
+              <span id="guideLegend1" class="text-sec font-mono">1 = Dark</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border-2 border-str inline-block"></span>
+              <span id="guideLegend0" class="text-sec font-mono">0 = Light</span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="space-y-2 text-xs text-sec border-t border-sub pt-3">
+          <li id="guideTip1">1. Giữ camera song song với lưới 9 ô để tránh méo khung.</li>
+          <li id="guideTip2">2. Đặt 9 chấm tròn vào tâm từng ô vuông.</li>
+          <li id="guideTip3">3. Dùng nút Tự động hoặc thanh trượt khi ánh sáng thay đổi.</li>
+          <li id="guideTip4">4. Hỗ trợ 512 tổ hợp (0–511) lưu tự động trên trình duyệt.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       BOTTOM NAVIGATION BAR (SQUARED MODERN, ZERO GLOW)
+       ====================================================================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 app-surface border-t">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-14">
+      <button type="button" data-tab="scanner" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M3 7V5h2M19 5h2v2M21 17v2h-2M5 19H3v-2"></path>
+          <rect x="8" y="8" width="8" height="8"></rect>
+        </svg>
+        <span id="navScanner">Quét mã</span>
+      </button>
+
+      <button type="button" data-tab="generator" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-mut transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        <span id="navGenerator">Tạo mã</span>
+      </button>
+
+      <button type="button" data-tab="mapping" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-mut transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <rect x="3" y="5" width="2" height="2"></rect>
+          <rect x="3" y="11" width="2" height="2"></rect>
+          <rect x="3" y="17" width="2" height="2"></rect>
+        </svg>
+        <span id="navMapping">Bảng mã</span>
+      </button>
+
+      <button type="button" data-tab="guide" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-mut transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5"></path>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="navGuide">Hướng dẫn</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    /*************************************************************************
+     * 1. TRANSLATIONS (VIETNAMESE / ENGLISH / SPANISH)
+     *************************************************************************/
+    const I18N = {
+      vi: {
+        headerSub: 'Lưới 9 ô · 9-bit',
+        settingsBtn: 'Cài đặt',
+        settingsTitle: 'Cài đặt giao diện',
+        settingsLangLabel: 'Ngôn ngữ',
+        settingsThemeLabel: 'Chế độ nền',
+        settingsAccentLabel: 'Màu giao diện',
+        replayIntro: 'Xem lại Intro',
+        doneBtn: 'Xong',
+        themeLight: 'Trắng',
+        themeDark: 'Đen',
+        themeSystem: 'Theo máy',
+        accentYellow: 'Vàng',
+        accentPurple: 'Tím',
+        accentBlue: 'Xanh dương',
+        introStep1Tag: 'BƯỚC 1 / 3',
+        introWelcomeTitle: 'Chào mừng đến Sky9code',
+        introWelcomeDesc: 'Trình quét và tạo mã ngôn ngữ bí mật dạng lưới 9 ô (3×3, 9-bit). Chọn ngôn ngữ sử dụng:',
+        introNext: 'Tiếp tục',
+        introBack: 'Quay lại',
+        introStart: 'Bắt đầu dùng',
+        introStep2Tag: 'BƯỚC 2 / 3',
+        introStyleTitle: 'Chế độ nền & màu giao diện',
+        introStyleDesc: 'Chọn chế độ nền và màu giao diện phẳng, không hiệu ứng phát sáng.',
+        introStep3Tag: 'BƯỚC 3 / 3',
+        introHowTitle: 'Cách đọc lưới 9 chấm tròn',
+        introHowDesc: 'Đọc từ trái sang phải, trên xuống dưới: vùng tối/đen = 1, vùng sáng/trắng = 0.',
+        introLegendDark: 'Tối / Đen = 1',
+        introLegendLight: 'Sáng / Trắng = 0',
+        navScanner: 'Quét mã',
+        navGenerator: 'Tạo mã',
+        navMapping: 'Bảng mã',
+        navGuide: 'Hướng dẫn',
+        camOffTitle: 'Camera đang tắt',
+        camOffDesc: 'Bật camera để căn 9 chấm tròn vào ô đen trắng, hoặc tải ảnh lên để thử.',
+        btnStartCam: 'Bật Camera',
+        btnUpload: 'Tải ảnh lên',
+        badgeRear: 'CAM SAU',
+        badgeFront: 'CAM TRƯỚC',
+        badgeImage: 'ẢNH',
+        camNoSupport: 'Trình duyệt không hỗ trợ camera',
+        camNoSupportSub: 'Hãy mở bằng HTTPS / localhost hoặc dùng nút Tải ảnh lên.',
+        camErrTitle: 'Không mở được Camera',
+        camErrDenied: 'Quyền camera bị từ chối. Hãy cấp quyền hoặc tải ảnh lên.',
+        camErrGeneric: 'Không tìm thấy camera khả dụng. Hãy thử tải ảnh lên.',
+        camStopped: 'Đã tắt camera',
+        camStoppedSub: 'Bấm Bật Camera hoặc Tải ảnh lên để tiếp tục.',
+        lblBinary: 'CHUỖI 9-BIT',
+        lblDecimal: 'Thập phân',
+        lblCharBox: 'KÝ TỰ',
+        lblThreshold: 'Ngưỡng sáng / tối',
+        btnAuto: 'Tự động',
+        lblDarkSide: 'Nhạy tối hơn',
+        lblLightSide: 'Nhạy sáng hơn',
+        btnCapture: 'Ghi nhận ký tự',
+        lblDecoded: 'Văn bản đã giải mã',
+        charCountSuffix: 'ký tự',
+        btnBackspace: 'Xóa lùi',
+        btnClearAll: 'Xóa hết',
+        btnCopy: 'Sao chép',
+        genManualTitle: 'Tạo mã 9 ô thủ công',
+        genManualDesc: 'Chạm ô để đổi Đen (1) / Trắng (0)',
+        btnReset: 'Đặt lại',
+        lblGenCode: 'MÃ 9-BIT',
+        lblGenMapped: 'KÝ TỰ',
+        btnDownloadPng: 'Tải ảnh PNG',
+        genSeqTitle: 'Mã hóa chuỗi ký tự',
+        genSeqDesc: 'Chạm vào từng ô mã để tải PNG',
+        genSeqPlaceholder: 'HELLO 123',
+        btnCreate: 'Tạo',
+        mapTitle: 'Bảng mã 9-bit',
+        mapKeyPh: '0-511 / 9-bit',
+        mapValPh: 'A / TỪ',
+        btnSaveRule: 'Lưu quy tắc',
+        btnDefault: 'Mặc định',
+        btnExport: 'Xuất JSON',
+        btnImport: 'Nhập JSON',
+        searchPh: 'Tìm...',
+        thDec: '#',
+        thBits: '9-BIT',
+        thChar: 'KÝ TỰ',
+        thDel: 'XÓA',
+        guideTitle: 'Hướng dẫn quét 9 ô',
+        guideOrderDesc: 'Đọc từ trái sang phải, từ trên xuống dưới theo thứ tự B1 → B9.',
+        guideLegend1: '1 = Vùng tối',
+        guideLegend0: '0 = Vùng sáng',
+        guideTip1: '1. Giữ camera song song với lưới 9 ô để tránh méo khung.',
+        guideTip2: '2. Đặt 9 chấm tròn vào tâm từng ô vuông.',
+        guideTip3: '3. Dùng nút Tự động hoặc thanh trượt khi ánh sáng thay đổi.',
+        guideTip4: '4. Hỗ trợ 512 tổ hợp (0–511) lưu tự động trên trình duyệt.',
+        toastCaptured: 'Đã ghi nhận',
+        toastCleared: 'Đã xóa toàn bộ',
+        toastCopied: 'Đã sao chép',
+        toastCopyFail: 'Không thể sao chép',
+        toastAutoThresh: 'Ngưỡng tự động',
+        toastLowContrast: 'Độ tương phản thấp',
+        toastNoFlash: 'Không hỗ trợ đèn flash',
+        toastEnterText: 'Nhập ít nhất 1 ký tự',
+        toastNoMatch: 'Không có ký tự khớp bảng mã',
+        toastInvalidRule: 'Nhập số 0–511 hoặc 9 bit hợp lệ',
+        toastSavedRule: 'Đã lưu quy tắc',
+        toastDeletedRule: 'Đã xóa quy tắc',
+        toastResetMap: 'Đã khôi phục mặc định',
+        toastExported: 'Đã xuất JSON',
+        toastImported: 'Đã nhập JSON',
+        toastBadJson: 'File JSON không hợp lệ',
+        spaceLabel: 'Dấu cách',
+      },
+      en: {
+        headerSub: '9-Cell Grid · 9-Bit',
+        settingsBtn: 'Settings',
+        settingsTitle: 'Appearance Settings',
+        settingsLangLabel: 'Language',
+        settingsThemeLabel: 'Theme Mode',
+        settingsAccentLabel: 'Accent Color',
+        replayIntro: 'Replay Intro',
+        doneBtn: 'Done',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        themeSystem: 'System',
+        accentYellow: 'Yellow',
+        accentPurple: 'Purple',
+        accentBlue: 'Blue',
+        introStep1Tag: 'STEP 1 / 3',
+        introWelcomeTitle: 'Welcome to Sky9code',
+        introWelcomeDesc: 'Scan and generate 9-cell (3×3, 9-bit) secret language codes. Pick your language:',
+        introNext: 'Next',
+        introBack: 'Back',
+        introStart: 'Get Started',
+        introStep2Tag: 'STEP 2 / 3',
+        introStyleTitle: 'Theme & Accent Color',
+        introStyleDesc: 'Choose a flat, zero-glow theme mode and interface accent color.',
+        introStep3Tag: 'STEP 3 / 3',
+        introHowTitle: 'How the 9 Sampling Dots Work',
+        introHowDesc: 'Read left-to-right, top-to-bottom: dark = 1, light = 0.',
+        introLegendDark: 'Dark = 1',
+        introLegendLight: 'Light = 0',
+        navScanner: 'Scanner',
+        navGenerator: 'Generator',
+        navMapping: 'Mapping',
+        navGuide: 'Guide',
+        camOffTitle: 'Camera is off',
+        camOffDesc: 'Start camera to align 9 dots on black/white cells, or upload an image.',
+        btnStartCam: 'Start Camera',
+        btnUpload: 'Upload Image',
+        badgeRear: 'REAR CAM',
+        badgeFront: 'FRONT CAM',
+        badgeImage: 'IMAGE',
+        camNoSupport: 'Camera not supported',
+        camNoSupportSub: 'Use HTTPS / localhost or upload an image file.',
+        camErrTitle: 'Camera Unavailable',
+        camErrDenied: 'Camera permission denied. Allow access or upload an image.',
+        camErrGeneric: 'No camera found. Try uploading an image.',
+        camStopped: 'Camera stopped',
+        camStoppedSub: 'Tap Start Camera or Upload Image to continue.',
+        lblBinary: '9-BIT STREAM',
+        lblDecimal: 'Decimal',
+        lblCharBox: 'CHAR',
+        lblThreshold: 'Brightness threshold',
+        btnAuto: 'Auto',
+        lblDarkSide: 'More dark-sensitive',
+        lblLightSide: 'More light-sensitive',
+        btnCapture: 'Capture Character',
+        lblDecoded: 'Decoded Text',
+        charCountSuffix: 'chars',
+        btnBackspace: 'Backspace',
+        btnClearAll: 'Clear',
+        btnCopy: 'Copy',
+        genManualTitle: 'Manual 9-Cell Code',
+        genManualDesc: 'Tap cells to toggle Dark (1) / Light (0)',
+        btnReset: 'Reset',
+        lblGenCode: '9-BIT CODE',
+        lblGenMapped: 'MAPPED',
+        btnDownloadPng: 'Download PNG',
+        genSeqTitle: 'Text to 9-Cell Cards',
+        genSeqDesc: 'Tap any card to download its PNG',
+        genSeqPlaceholder: 'HELLO 123',
+        btnCreate: 'Generate',
+        mapTitle: '9-Bit Code Mapping',
+        mapKeyPh: '0-511 / 9-bit',
+        mapValPh: 'A / WORD',
+        btnSaveRule: 'Save Rule',
+        btnDefault: 'Default',
+        btnExport: 'Export JSON',
+        btnImport: 'Import JSON',
+        searchPh: 'Search...',
+        thDec: '#',
+        thBits: '9-BIT',
+        thChar: 'CHAR',
+        thDel: 'DEL',
+        guideTitle: '9-Cell Scanning Guide',
+        guideOrderDesc: 'Read left-to-right, top-to-bottom from B1 to B9.',
+        guideLegend1: '1 = Dark',
+        guideLegend0: '0 = Light',
+        guideTip1: '1. Hold camera parallel to the 9-cell grid to avoid skew.',
+        guideTip2: '2. Align the 9 circular dots inside each cell center.',
+        guideTip3: '3. Use Auto or the threshold slider in changing light.',
+        guideTip4: '4. Supports 512 combinations (0–511) saved locally.',
+        toastCaptured: 'Captured',
+        toastCleared: 'Cleared output',
+        toastCopied: 'Copied to clipboard',
+        toastCopyFail: 'Copy failed',
+        toastAutoThresh: 'Auto threshold',
+        toastLowContrast: 'Low contrast detected',
+        toastNoFlash: 'Flashlight not supported',
+        toastEnterText: 'Enter at least 1 character',
+        toastNoMatch: 'No characters match mapping',
+        toastInvalidRule: 'Enter 0–511 or valid 9 bits',
+        toastSavedRule: 'Rule saved',
+        toastDeletedRule: 'Rule deleted',
+        toastResetMap: 'Restored default mapping',
+        toastExported: 'Exported JSON',
+        toastImported: 'Imported JSON',
+        toastBadJson: 'Invalid JSON file',
+        spaceLabel: 'Space',
+      },
+      es: {
+        headerSub: 'Cuadrícula 9 · 9-bit',
+        settingsBtn: 'Ajustes',
+        settingsTitle: 'Ajustes de Apariencia',
+        settingsLangLabel: 'Idioma',
+        settingsThemeLabel: 'Modo de Tema',
+        settingsAccentLabel: 'Color de Acento',
+        replayIntro: 'Ver Intro',
+        doneBtn: 'Listo',
+        themeLight: 'Claro',
+        themeDark: 'Oscuro',
+        themeSystem: 'Sistema',
+        accentYellow: 'Amarillo',
+        accentPurple: 'Morado',
+        accentBlue: 'Azul',
+        introStep1Tag: 'PASO 1 / 3',
+        introWelcomeTitle: 'Bienvenido a Sky9code',
+        introWelcomeDesc: 'Escanea y genera códigos secretos de 9 celdas (3×3, 9-bit). Elige tu idioma:',
+        introNext: 'Siguiente',
+        introBack: 'Atrás',
+        introStart: 'Comenzar',
+        introStep2Tag: 'PASO 2 / 3',
+        introStyleTitle: 'Tema y Color de Acento',
+        introStyleDesc: 'Elige un tema plano sin brillo y un color para la interfaz.',
+        introStep3Tag: 'PASO 3 / 3',
+        introHowTitle: 'Cómo Funcionan los 9 Puntos',
+        introHowDesc: 'Lectura de izquierda a derecha y arriba a abajo: oscuro = 1, claro = 0.',
+        introLegendDark: 'Oscuro = 1',
+        introLegendLight: 'Claro = 0',
+        navScanner: 'Escanear',
+        navGenerator: 'Generar',
+        navMapping: 'Tabla',
+        navGuide: 'Guía',
+        camOffTitle: 'Cámara apagada',
+        camOffDesc: 'Activa la cámara para alinear los 9 puntos o sube una imagen.',
+        btnStartCam: 'Activar Cámara',
+        btnUpload: 'Subir Imagen',
+        badgeRear: 'CÁM TRAS',
+        badgeFront: 'CÁM FRONT',
+        badgeImage: 'IMAGEN',
+        camNoSupport: 'Cámara no compatible',
+        camNoSupportSub: 'Usa HTTPS / localhost o sube una imagen.',
+        camErrTitle: 'Error de Cámara',
+        camErrDenied: 'Permiso denegado. Actívalo o sube una imagen.',
+        camErrGeneric: 'No se encontró cámara. Sube una imagen.',
+        camStopped: 'Cámara detenida',
+        camStoppedSub: 'Toca Activar Cámara o Subir Imagen.',
+        lblBinary: 'CADENA 9-BIT',
+        lblDecimal: 'Decimal',
+        lblCharBox: 'CAR',
+        lblThreshold: 'Umbral luz / oscuridad',
+        btnAuto: 'Auto',
+        lblDarkSide: 'Más sensible oscuro',
+        lblLightSide: 'Más sensible claro',
+        btnCapture: 'Capturar Carácter',
+        lblDecoded: 'Texto Decodificado',
+        charCountSuffix: 'car.',
+        btnBackspace: 'Borrar',
+        btnClearAll: 'Limpiar',
+        btnCopy: 'Copiar',
+        genManualTitle: 'Código Manual de 9 Celdas',
+        genManualDesc: 'Toca cada celda para alternar Oscuro (1) / Claro (0)',
+        btnReset: 'Reiniciar',
+        lblGenCode: 'CÓDIGO 9-BIT',
+        lblGenMapped: 'ASIGNADO',
+        btnDownloadPng: 'Descargar PNG',
+        genSeqTitle: 'Texto a Tarjetas 9-Bit',
+        genSeqDesc: 'Toca una tarjeta para descargar su PNG',
+        genSeqPlaceholder: 'HOLA 123',
+        btnCreate: 'Generar',
+        mapTitle: 'Tabla de Códigos 9-Bit',
+        mapKeyPh: '0-511 / 9-bit',
+        mapValPh: 'A / PALABRA',
+        btnSaveRule: 'Guardar',
+        btnDefault: 'Defecto',
+        btnExport: 'Exportar JSON',
+        btnImport: 'Importar JSON',
+        searchPh: 'Buscar...',
+        thDec: '#',
+        thBits: '9-BIT',
+        thChar: 'CAR',
+        thDel: 'BOR',
+        guideTitle: 'Guía de Escaneo 9 Celdas',
+        guideOrderDesc: 'Lee de izquierda a derecha y arriba a abajo de B1 a B9.',
+        guideLegend1: '1 = Oscuro',
+        guideLegend0: '0 = Claro',
+        guideTip1: '1. Mantén la cámara paralela a la cuadrícula de 9 celdas.',
+        guideTip2: '2. Centra los 9 puntos circulares dentro de cada celda.',
+        guideTip3: '3. Usa Auto o el deslizador si cambia la iluminación.',
+        guideTip4: '4. Soporta 512 combinaciones (0–511) guardadas localmente.',
+        toastCaptured: 'Capturado',
+        toastCleared: 'Texto limpiado',
+        toastCopied: 'Copiado',
+        toastCopyFail: 'Error al copiar',
+        toastAutoThresh: 'Umbral auto',
+        toastLowContrast: 'Bajo contraste',
+        toastNoFlash: 'Linterna no compatible',
+        toastEnterText: 'Escribe al menos 1 carácter',
+        toastNoMatch: 'Sin coincidencias en la tabla',
+        toastInvalidRule: 'Ingresa 0–511 o 9 bits válidos',
+        toastSavedRule: 'Regla guardada',
+        toastDeletedRule: 'Regla eliminada',
+        toastResetMap: 'Tabla restablecida',
+        toastExported: 'JSON exportado',
+        toastImported: 'JSON importado',
+        toastBadJson: 'Archivo JSON inválido',
+        spaceLabel: 'Espacio',
+      },
+    };
+
+    /*************************************************************************
+     * 2. STORAGE KEYS & DEFAULT MAPPING
+     *************************************************************************/
+    const KEYS = {
+      mapping: 'sky9code_mapping_v1',
+      prefs: 'sky9code_prefs_v1',
+      introDone: 'sky9code_intro_done_v1',
+    };
+
+    function buildDefaultMapping() {
+      const map = {};
+      for (let i = 0; i < 26; i++) map[i + 1] = String.fromCharCode(65 + i);
+      for (let i = 0; i < 10; i++) map[27 + i] = String(i);
+      map[0] = ' ';
+      map[37] = '.';
+      map[38] = ',';
+      map[39] = '!';
+      map[40] = '?';
+      map[41] = '-';
+      map[42] = '/';
+      return map;
+    }
+
+    function loadPrefs() {
+      const fallback = { lang: 'vi', theme: 'system', accent: 'blue' };
+      try {
+        const raw = localStorage.getItem(KEYS.prefs);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            lang: ['vi', 'en', 'es'].includes(p.lang) ? p.lang : 'vi',
+            theme: ['light', 'dark', 'system'].includes(p.theme) ? p.theme : 'system',
+            accent: ['yellow', 'purple', 'blue'].includes(p.accent) ? p.accent : 'blue',
+          };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return fallback;
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(KEYS.prefs, JSON.stringify(state.prefs));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function loadMapping() {
+      try {
+        const raw = localStorage.getItem(KEYS.mapping);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return buildDefaultMapping();
+    }
+
+    function saveMapping() {
+      try {
+        localStorage.setItem(KEYS.mapping, JSON.stringify(state.mapping));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    const state = {
+      prefs: loadPrefs(),
+      mapping: loadMapping(),
+      activeTab: 'scanner',
+      introStep: 1,
+      stream: null,
+      facingMode: 'environment',
+      torchOn: false,
+      isStaticImageMode: false,
+      cameraModeStatus: 'off', // 'off' | 'live' | 'image' | 'stopped' | 'error' | 'nosupport'
+      cameraErrorReason: '',
+      rafId: null,
+      threshold: 120,
+      lastBits: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+      lastLuminance: [255, 255, 255, 255, 255, 255, 255, 255, 255],
+      decodedText: '',
+      genBits: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    };
+
+    function t(key) {
+      return (I18N[state.prefs.lang] && I18N[state.prefs.lang][key]) || I18N.en[key] || key;
+    }
+
+    /*************************************************************************
+     * 3. THEME, ACCENT & LANGUAGE APPLICATION
+     *************************************************************************/
+    const systemMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function resolveEffectiveTheme(themePref) {
+      if (themePref === 'light' || themePref === 'dark') return themePref;
+      return systemMediaQuery.matches ? 'dark' : 'light';
+    }
+
+    function applyAppearance() {
+      const effectiveTheme = resolveEffectiveTheme(state.prefs.theme);
+      document.documentElement.setAttribute('data-theme', effectiveTheme);
+      document.documentElement.setAttribute('data-accent', state.prefs.accent);
+      document.documentElement.setAttribute('lang', state.prefs.lang);
+
+      // Highlight active theme buttons
+      document.querySelectorAll('.theme-choice-btn').forEach((btn) => {
+        const active = btn.dataset.themeChoice === state.prefs.theme;
+        btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--bg-input)';
+        btn.style.borderColor = active ? 'var(--accent-main)' : 'var(--border-subtle)';
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+      });
+
+      // Highlight active accent buttons
+      document.querySelectorAll('.accent-choice-btn').forEach((btn) => {
+        const active = btn.dataset.accentChoice === state.prefs.accent;
+        btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--bg-input)';
+        btn.style.borderColor = active ? 'var(--accent-main)' : 'var(--border-subtle)';
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+      });
+
+      // Highlight active language buttons
+      document.querySelectorAll('.intro-lang-btn, .set-lang-btn').forEach((btn) => {
+        const active = btn.dataset.langChoice === state.prefs.lang;
+        btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--bg-input)';
+        btn.style.borderColor = active ? 'var(--accent-main)' : 'var(--border-subtle)';
+        btn.style.color = active ? 'var(--text-primary)' : 'var(--text-secondary)';
+      });
+
+      updateDotVisuals(state.lastBits);
+      renderGeneratorGrid();
+    }
+
+    function applyLanguage() {
+      const lang = state.prefs.lang;
+      document.getElementById('btnQuickLang').textContent = lang.toUpperCase();
+      document.getElementById('headerSubtitle').textContent = t('headerSub');
+      document.getElementById('btnSettingsText').textContent = t('settingsBtn');
+
+      // Settings modal
+      document.getElementById('settingsTitle').textContent = t('settingsTitle');
+      document.getElementById('settingsLangLabel').textContent = t('settingsLangLabel');
+      document.getElementById('settingsThemeLabel').textContent = t('settingsThemeLabel');
+      document.getElementById('settingsAccentLabel').textContent = t('settingsAccentLabel');
+      document.getElementById('btnReplayIntroFromSettings').textContent = t('replayIntro');
+      document.getElementById('btnDoneSettings').textContent = t('doneBtn');
+
+      // Shared theme/accent labels
+      document.querySelectorAll('.lbl-theme-light, #lblThemeLight').forEach((el) => (el.textContent = t('themeLight')));
+      document.querySelectorAll('.lbl-theme-dark, #lblThemeDark').forEach((el) => (el.textContent = t('themeDark')));
+      document.querySelectorAll('.lbl-theme-system, #lblThemeSystem').forEach((el) => (el.textContent = t('themeSystem')));
+      document.querySelectorAll('.lbl-accent-yellow, #lblAccentYellow').forEach((el) => (el.textContent = t('accentYellow')));
+      document.querySelectorAll('.lbl-accent-purple, #lblAccentPurple').forEach((el) => (el.textContent = t('accentPurple')));
+      document.querySelectorAll('.lbl-accent-blue, #lblAccentBlue').forEach((el) => (el.textContent = t('accentBlue')));
+
+      // Intro modal
+      document.getElementById('introStep1Tag').textContent = t('introStep1Tag');
+      document.getElementById('introWelcomeTitle').textContent = t('introWelcomeTitle');
+      document.getElementById('introWelcomeDesc').textContent = t('introWelcomeDesc');
+      document.getElementById('btnIntroNext1').textContent = t('introNext');
+      document.getElementById('btnIntroNext2').textContent = t('introNext');
+      document.getElementById('btnIntroBack2').textContent = t('introBack');
+      document.getElementById('btnIntroBack3').textContent = t('introBack');
+      document.getElementById('btnFinishIntro').textContent = t('introStart');
+      document.getElementById('introStep2Tag').textContent = t('introStep2Tag');
+      document.getElementById('introStyleTitle').textContent = t('introStyleTitle');
+      document.getElementById('introStyleDesc').textContent = t('introStyleDesc');
+      document.getElementById('introStep3Tag').textContent = t('introStep3Tag');
+      document.getElementById('introHowTitle').textContent = t('introHowTitle');
+      document.getElementById('introHowDesc').textContent = t('introHowDesc');
+      document.getElementById('introLegendDark').textContent = t('introLegendDark');
+      document.getElementById('introLegendLight').textContent = t('introLegendLight');
+
+      // Bottom nav
+      document.getElementById('navScanner').textContent = t('navScanner');
+      document.getElementById('navGenerator').textContent = t('navGenerator');
+      document.getElementById('navMapping').textContent = t('navMapping');
+      document.getElementById('navGuide').textContent = t('navGuide');
+
+      // Scanner
+      refreshCameraStatusLabels();
+      document.getElementById('lblBinary').textContent = t('lblBinary');
+      document.getElementById('lblDecimal').textContent = t('lblDecimal');
+      document.getElementById('lblCharBox').textContent = t('lblCharBox');
+      document.getElementById('lblThreshold').textContent = t('lblThreshold');
+      document.getElementById('btnAutoThreshold').textContent = t('btnAuto');
+      document.getElementById('lblDarkSide').textContent = t('lblDarkSide');
+      document.getElementById('lblLightSide').textContent = t('lblLightSide');
+      document.getElementById('btnCaptureChar').textContent = t('btnCapture');
+      document.getElementById('lblDecoded').textContent = t('lblDecoded');
+      document.getElementById('btnBackspace').textContent = t('btnBackspace');
+      document.getElementById('btnClearOutput').textContent = t('btnClearAll');
+      document.getElementById('btnCopyOutput').textContent = t('btnCopy');
+      renderOutput();
+
+      // Generator
+      document.getElementById('genManualTitle').textContent = t('genManualTitle');
+      document.getElementById('genManualDesc').textContent = t('genManualDesc');
+      document.getElementById('btnResetGenGrid').textContent = t('btnReset');
+      document.getElementById('lblGenCode').textContent = t('lblGenCode');
+      document.getElementById('lblGenMapped').textContent = t('lblGenMapped');
+      document.getElementById('btnDownloadSinglePng').textContent = t('btnDownloadPng');
+      document.getElementById('genSeqTitle').textContent = t('genSeqTitle');
+      document.getElementById('genSeqDesc').textContent = t('genSeqDesc');
+      document.getElementById('genTextInput').placeholder = t('genSeqPlaceholder');
+      document.getElementById('btnGenerateSequence').textContent = t('btnCreate');
+
+      // Mapping
+      document.getElementById('mapTitle').textContent = t('mapTitle');
+      document.getElementById('mapKeyInput').placeholder = t('mapKeyPh');
+      document.getElementById('mapValInput').placeholder = t('mapValPh');
+      document.getElementById('btnSaveMapEntry').textContent = t('btnSaveRule');
+      document.getElementById('btnResetDefaultMap').textContent = t('btnDefault');
+      document.getElementById('btnExportJson').textContent = t('btnExport');
+      document.getElementById('btnImportJsonLabel').firstChild.textContent = t('btnImport') + ' ';
+      document.getElementById('mapSearchInput').placeholder = t('searchPh');
+      document.getElementById('thDec').textContent = t('thDec');
+      document.getElementById('thBits').textContent = t('thBits');
+      document.getElementById('thChar').textContent = t('thChar');
+      document.getElementById('thDel').textContent = t('thDel');
+      renderMappingTable();
+
+      // Guide
+      document.getElementById('guideTitle').textContent = t('guideTitle');
+      document.getElementById('btnReplayIntroGuide').textContent = t('replayIntro');
+      document.getElementById('guideOrderDesc').textContent = t('guideOrderDesc');
+      document.getElementById('guideLegend1').textContent = t('guideLegend1');
+      document.getElementById('guideLegend0').textContent = t('guideLegend0');
+      document.getElementById('guideTip1').textContent = t('guideTip1');
+      document.getElementById('guideTip2').textContent = t('guideTip2');
+      document.getElementById('guideTip3').textContent = t('guideTip3');
+      document.getElementById('guideTip4').textContent = t('guideTip4');
+
+      // Live decoded readout refresh
+      const dec = bitsToDecimal(state.lastBits);
+      document.getElementById('liveCharText').textContent = decodeDecimal(dec);
+      renderGeneratorGrid();
+      applyAppearance();
+    }
+
+    function setLanguage(lang) {
+      if (!['vi', 'en', 'es'].includes(lang)) return;
+      state.prefs.lang = lang;
+      savePrefs();
+      applyLanguage();
+    }
+
+    function setThemeMode(mode) {
+      if (!['light', 'dark', 'system'].includes(mode)) return;
+      state.prefs.theme = mode;
+      savePrefs();
+      applyAppearance();
+    }
+
+    function setAccentColor(accent) {
+      if (!['yellow', 'purple', 'blue'].includes(accent)) return;
+      state.prefs.accent = accent;
+      savePrefs();
+      applyAppearance();
+    }
+
+    systemMediaQuery.addEventListener('change', () => {
+      if (state.prefs.theme === 'system') applyAppearance();
+    });
+
+    /*************************************************************************
+     * 4. INTRO & SETTINGS MODALS
+     *************************************************************************/
+    const introModal = document.getElementById('introModal');
+    const settingsModal = document.getElementById('settingsModal');
+
+    function renderIntroStep() {
+      document.getElementById('introStep1').classList.toggle('hidden', state.introStep !== 1);
+      document.getElementById('introStep2').classList.toggle('hidden', state.introStep !== 2);
+      document.getElementById('introStep3').classList.toggle('hidden', state.introStep !== 3);
+
+      const dots = document.querySelectorAll('#introStepDots span');
+      dots.forEach((dot, idx) => {
+        dot.style.backgroundColor = idx + 1 === state.introStep ? 'var(--accent-main)' : 'var(--bg-surface-alt)';
+      });
+    }
+
+    function openIntro(startStep = 1) {
+      state.introStep = startStep;
+      renderIntroStep();
+      applyAppearance();
+      introModal.classList.remove('hidden');
+    }
+
+    function closeIntro(markDone = true) {
+      introModal.classList.add('hidden');
+      if (markDone) {
+        try {
+          localStorage.setItem(KEYS.introDone, '1');
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    document.querySelectorAll('[data-lang-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => setLanguage(btn.dataset.langChoice));
+    });
+    document.querySelectorAll('[data-theme-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => setThemeMode(btn.dataset.themeChoice));
+    });
+    document.querySelectorAll('[data-accent-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => setAccentColor(btn.dataset.accentChoice));
+    });
+
+    document.getElementById('btnQuickLang').addEventListener('click', () => {
+      const order = ['vi', 'en', 'es'];
+      const next = order[(order.indexOf(state.prefs.lang) + 1) % order.length];
+      setLanguage(next);
+    });
+
+    document.getElementById('btnIntroNext1').addEventListener('click', () => {
+      state.introStep = 2;
+      renderIntroStep();
+    });
+    document.getElementById('btnIntroBack2').addEventListener('click', () => {
+      state.introStep = 1;
+      renderIntroStep();
+    });
+    document.getElementById('btnIntroNext2').addEventListener('click', () => {
+      state.introStep = 3;
+      renderIntroStep();
+    });
+    document.getElementById('btnIntroBack3').addEventListener('click', () => {
+      state.introStep = 2;
+      renderIntroStep();
+    });
+    document.getElementById('btnFinishIntro').addEventListener('click', () => closeIntro(true));
+
+    document.getElementById('btnOpenSettings').addEventListener('click', () => {
+      applyAppearance();
+      settingsModal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+    document.getElementById('btnDoneSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+    document.getElementById('btnReplayIntroFromSettings').addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+      openIntro(1);
+    });
+    document.getElementById('btnReplayIntroGuide').addEventListener('click', () => openIntro(1));
+
+    /*************************************************************************
+     * 5. TOAST & BIT HELPERS
+     *************************************************************************/
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      if (isError) {
+        toastEl.style.backgroundColor = 'var(--danger-soft)';
+        toastEl.style.borderColor = 'var(--danger-main)';
+        toastEl.style.color = 'var(--danger-main)';
+      } else {
+        toastEl.style.backgroundColor = 'var(--bg-surface)';
+        toastEl.style.borderColor = 'var(--accent-main)';
+        toastEl.style.color = 'var(--text-primary)';
+      }
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2000);
+    }
+
+    function bitsToDecimal(bits) {
+      let val = 0;
+      for (let i = 0; i < 9; i++) {
+        val = (val << 1) | (bits[i] ? 1 : 0);
+      }
+      return val;
+    }
+
+    function decimalToBits(num) {
+      const clamped = Math.max(0, Math.min(511, Number(num) || 0));
+      const bits = [];
+      for (let i = 8; i >= 0; i--) {
+        bits.push((clamped >> i) & 1);
+      }
+      return bits;
+    }
+
+    function formatBits(bits) {
+      const s = bits.join('');
+      return `${s.slice(0, 3)} ${s.slice(3, 6)} ${s.slice(6, 9)}`;
+    }
+
+    function decodeDecimal(dec) {
+      if (Object.prototype.hasOwnProperty.call(state.mapping, dec)) {
+        const ch = state.mapping[dec];
+        return ch === ' ' ? '␣' : ch;
+      }
+      return '?';
+    }
+
+    /*************************************************************************
+     * 6. TAB SWITCHING
+     *************************************************************************/
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const sections = {
+      scanner: document.getElementById('tab-scanner'),
+      generator: document.getElementById('tab-generator'),
+      mapping: document.getElementById('tab-mapping'),
+      guide: document.getElementById('tab-guide'),
+    };
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      Object.entries(sections).forEach(([key, el]) => {
+        el.classList.toggle('hidden', key !== tabName);
+      });
+      navButtons.forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.style.color = active ? 'var(--accent-main)' : 'var(--text-muted)';
+        btn.style.borderTop = active ? '2px solid var(--accent-main)' : '2px solid transparent';
+      });
+      if (tabName === 'mapping') renderMappingTable();
+    }
+
+    navButtons.forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    /*************************************************************************
+     * 7. 9 CIRCULAR SAMPLING DOTS (FLAT SOLID, ZERO GLOW)
+     *************************************************************************/
+    const guideBox = document.getElementById('guideBox');
+    const dotElements = [];
+
+    function initGuideGrid() {
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'relative flex items-center justify-center';
+        cell.style.border = '1px solid rgba(242, 244, 248, 0.25)';
+
+        const dot = document.createElement('div');
+        dot.className = 'w-5 h-5 rounded-full flex items-center justify-center font-mono text-[9px] font-bold';
+        cell.appendChild(dot);
+        guideBox.appendChild(cell);
+        dotElements.push(dot);
+      }
+      updateDotVisuals(state.lastBits);
+    }
+
+    function updateDotVisuals(bits) {
+      if (!dotElements.length) return;
+      for (let i = 0; i < 9; i++) {
+        const dot = dotElements[i];
+        const isDark = bits[i] === 1;
+        if (isDark) {
+          dot.style.backgroundColor = 'var(--accent-main)';
+          dot.style.color = 'var(--accent-contrast)';
+          dot.style.border = '2px solid var(--accent-main)';
+          dot.textContent = '1';
+        } else {
+          dot.style.backgroundColor = 'rgba(242, 244, 248, 0.85)';
+          dot.style.color = '#151921';
+          dot.style.border = '2px solid #151921';
+          dot.textContent = '0';
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 8. CAMERA & IMAGE SAMPLING
+     *************************************************************************/
+    const videoEl = document.getElementById('cameraVideo');
+    const uploadedImgEl = document.getElementById('uploadedImagePreview');
+    const sampleCanvas = document.getElementById('sampleCanvas');
+    const sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+    const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+    const cameraStatusText = document.getElementById('cameraStatusText');
+    const cameraErrorSubtext = document.getElementById('cameraErrorSubtext');
+    const scannerOverlay = document.getElementById('scannerOverlay');
+    const liveBadge = document.getElementById('liveBadge');
+    const liveBadgeText = document.getElementById('liveBadgeText');
+    const cameraControlsBar = document.getElementById('cameraControlsBar');
+    const btnTorch = document.getElementById('btnTorch');
+
+    function refreshCameraStatusLabels() {
+      const s = state.cameraModeStatus;
+      if (s === 'live') {
+        liveBadgeText.textContent = state.facingMode === 'environment' ? t('badgeRear') : t('badgeFront');
+      } else if (s === 'image') {
+        liveBadgeText.textContent = t('badgeImage');
+      } else if (s === 'nosupport') {
+        cameraStatusText.textContent = t('camNoSupport');
+        cameraErrorSubtext.textContent = t('camNoSupportSub');
+      } else if (s === 'error') {
+        cameraStatusText.textContent = t('camErrTitle');
+        cameraErrorSubtext.textContent = state.cameraErrorReason === 'denied' ? t('camErrDenied') : t('camErrGeneric');
+      } else if (s === 'stopped') {
+        cameraStatusText.textContent = t('camStopped');
+        cameraErrorSubtext.textContent = t('camStoppedSub');
+      } else {
+        cameraStatusText.textContent = t('camOffTitle');
+        cameraErrorSubtext.textContent = t('camOffDesc');
+      }
+      document.getElementById('btnStartCamera').textContent = t('btnStartCam');
+      document.getElementById('btnUploadPlaceholder').firstChild.textContent = t('btnUpload') + ' ';
+    }
+
+    async function startCamera() {
+      stopCameraStreamOnly();
+      state.isStaticImageMode = false;
+      uploadedImgEl.classList.add('hidden');
+      videoEl.classList.remove('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        state.cameraModeStatus = 'nosupport';
+        cameraPlaceholder.classList.remove('hidden');
+        scannerOverlay.classList.add('hidden');
+        liveBadge.classList.add('hidden');
+        cameraControlsBar.classList.add('hidden');
+        refreshCameraStatusLabels();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: state.facingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
+          },
+          audio: false,
+        });
+
+        state.stream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+
+        state.cameraModeStatus = 'live';
+        cameraPlaceholder.classList.add('hidden');
+        scannerOverlay.classList.remove('hidden');
+        liveBadge.classList.remove('hidden');
+        cameraControlsBar.classList.remove('hidden');
+        refreshCameraStatusLabels();
+
+        const track = stream.getVideoTracks()[0];
+        const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : {};
+        state.torchOn = false;
+        if (caps.torch) {
+          btnTorch.classList.remove('hidden');
+          btnTorch.style.borderColor = 'var(--border-subtle)';
+        } else {
+          btnTorch.classList.add('hidden');
+        }
+
+        startSamplingLoop();
+      } catch (err) {
+        console.error('Camera error:', err);
+        state.cameraModeStatus = 'error';
+        state.cameraErrorReason = err && err.name === 'NotAllowedError' ? 'denied' : 'other';
+        cameraPlaceholder.classList.remove('hidden');
+        scannerOverlay.classList.add('hidden');
+        liveBadge.classList.add('hidden');
+        cameraControlsBar.classList.add('hidden');
+        refreshCameraStatusLabels();
+      }
+    }
+
+    function stopCameraStreamOnly() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => track.stop());
+        state.stream = null;
+      }
+      videoEl.srcObject = null;
+    }
+
+    function stopAllScanner() {
+      stopCameraStreamOnly();
+      state.isStaticImageMode = false;
+      state.cameraModeStatus = 'stopped';
+      uploadedImgEl.classList.add('hidden');
+      scannerOverlay.classList.add('hidden');
+      liveBadge.classList.add('hidden');
+      cameraControlsBar.classList.add('hidden');
+      cameraPlaceholder.classList.remove('hidden');
+      refreshCameraStatusLabels();
+    }
+
+    function sampleSourceElement(sourceEl, sourceWidth, sourceHeight) {
+      if (!sourceWidth || !sourceHeight) return;
+
+      const containerRect = document.getElementById('viewportCard').getBoundingClientRect();
+      const boxRect = guideBox.getBoundingClientRect();
+
+      const cRatio = containerRect.width / containerRect.height;
+      const sRatio = sourceWidth / sourceHeight;
+
+      let drawW = sourceWidth;
+      let drawH = sourceHeight;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      if (sRatio > cRatio) {
+        drawW = sourceHeight * cRatio;
+        offsetX = (sourceWidth - drawW) / 2;
+      } else {
+        drawH = sourceWidth / cRatio;
+        offsetY = (sourceHeight - drawH) / 2;
+      }
+
+      const targetSize = 300;
+      sampleCanvas.width = targetSize;
+      sampleCanvas.height = Math.round(targetSize / cRatio);
+      sampleCtx.drawImage(sourceEl, offsetX, offsetY, drawW, drawH, 0, 0, sampleCanvas.width, sampleCanvas.height);
+
+      const scaleX = sampleCanvas.width / containerRect.width;
+      const scaleY = sampleCanvas.height / containerRect.height;
+
+      const boxX = (boxRect.left - containerRect.left) * scaleX;
+      const boxY = (boxRect.top - containerRect.top) * scaleY;
+      const boxW = boxRect.width * scaleX;
+      const boxH = boxRect.height * scaleY;
+
+      const cellW = boxW / 3;
+      const cellH = boxH / 3;
+
+      const bits = [];
+      const luminances = [];
+
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          const cx = Math.round(boxX + (col + 0.5) * cellW);
+          const cy = Math.round(boxY + (row + 0.5) * cellH);
+
+          const patchSize = 5;
+          const half = 2;
+          const sx = Math.max(0, Math.min(sampleCanvas.width - patchSize, cx - half));
+          const sy = Math.max(0, Math.min(sampleCanvas.height - patchSize, cy - half));
+          const data = sampleCtx.getImageData(sx, sy, patchSize, patchSize).data;
+
+          let sumLum = 0;
+          const count = patchSize * patchSize;
+          for (let p = 0; p < data.length; p += 4) {
+            sumLum += 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+          }
+          const avgLum = sumLum / count;
+          luminances.push(avgLum);
+          bits.push(avgLum < state.threshold ? 1 : 0);
+        }
+      }
+
+      state.lastLuminance = luminances;
+      state.lastBits = bits;
+
+      updateDotVisuals(bits);
+      const dec = bitsToDecimal(bits);
+      document.getElementById('liveBitsText').textContent = formatBits(bits);
+      document.getElementById('liveDecimalText').textContent = String(dec);
+      document.getElementById('liveCharText').textContent = decodeDecimal(dec);
+    }
+
+    function startSamplingLoop() {
+      function tick() {
+        if (state.isStaticImageMode) return;
+        if (videoEl.readyState >= 2) {
+          sampleSourceElement(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+        }
+        state.rafId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    const thresholdSlider = document.getElementById('thresholdSlider');
+    const thresholdValue = document.getElementById('thresholdValue');
+
+    thresholdSlider.addEventListener('input', () => {
+      state.threshold = Number(thresholdSlider.value);
+      thresholdValue.textContent = String(state.threshold);
+      if (state.isStaticImageMode && uploadedImgEl.naturalWidth) {
+        sampleSourceElement(uploadedImgEl, uploadedImgEl.naturalWidth, uploadedImgEl.naturalHeight);
+      }
+    });
+
+    document.getElementById('btnAutoThreshold').addEventListener('click', () => {
+      const minL = Math.min(...state.lastLuminance);
+      const maxL = Math.max(...state.lastLuminance);
+      if (maxL - minL < 15) {
+        showToast(t('toastLowContrast'), true);
+        return;
+      }
+      const mid = Math.round((minL + maxL) / 2);
+      state.threshold = Math.max(20, Math.min(235, mid));
+      thresholdSlider.value = String(state.threshold);
+      thresholdValue.textContent = String(state.threshold);
+      showToast(`${t('toastAutoThresh')}: ${state.threshold}`);
+      if (state.isStaticImageMode && uploadedImgEl.naturalWidth) {
+        sampleSourceElement(uploadedImgEl, uploadedImgEl.naturalWidth, uploadedImgEl.naturalHeight);
+      }
+    });
+
+    document.getElementById('btnStartCamera').addEventListener('click', startCamera);
+    document.getElementById('btnStopCamera').addEventListener('click', stopAllScanner);
+    document.getElementById('btnFlipCamera').addEventListener('click', () => {
+      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+      startCamera();
+    });
+
+    btnTorch.addEventListener('click', async () => {
+      if (!state.stream) return;
+      const track = state.stream.getVideoTracks()[0];
+      if (!track) return;
+      try {
+        state.torchOn = !state.torchOn;
+        await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+        btnTorch.style.borderColor = state.torchOn ? 'var(--accent-main)' : 'var(--border-subtle)';
+        btnTorch.style.color = state.torchOn ? 'var(--accent-main)' : 'var(--text-primary)';
+      } catch (e) {
+        showToast(t('toastNoFlash'), true);
+      }
+    });
+
+    function handleImageUpload(file) {
+      if (!file) return;
+      stopCameraStreamOnly();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedImgEl.onload = () => {
+          state.isStaticImageMode = true;
+          state.cameraModeStatus = 'image';
+          videoEl.classList.add('hidden');
+          uploadedImgEl.classList.remove('hidden');
+          cameraPlaceholder.classList.add('hidden');
+          scannerOverlay.classList.remove('hidden');
+          liveBadge.classList.remove('hidden');
+          cameraControlsBar.classList.remove('hidden');
+          btnTorch.classList.add('hidden');
+          refreshCameraStatusLabels();
+          setTimeout(() => {
+            sampleSourceElement(uploadedImgEl, uploadedImgEl.naturalWidth, uploadedImgEl.naturalHeight);
+          }, 80);
+        };
+        uploadedImgEl.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('imageUploadInput').addEventListener('change', (e) => handleImageUpload(e.target.files[0]));
+    document.getElementById('imageUploadInput2').addEventListener('change', (e) => handleImageUpload(e.target.files[0]));
+
+    /*************************************************************************
+     * 9. OUTPUT ACTIONS
+     *************************************************************************/
+    const decodedOutputEl = document.getElementById('decodedOutput');
+    const outputLengthEl = document.getElementById('outputLength');
+
+    function renderOutput() {
+      decodedOutputEl.textContent = state.decodedText || '';
+      outputLengthEl.textContent = `${state.decodedText.length} ${t('charCountSuffix')}`;
+    }
+
+    document.getElementById('btnCaptureChar').addEventListener('click', () => {
+      const dec = bitsToDecimal(state.lastBits);
+      const val = Object.prototype.hasOwnProperty.call(state.mapping, dec) ? state.mapping[dec] : '?';
+      state.decodedText += val;
+      renderOutput();
+      showToast(`${t('toastCaptured')}: ${val === ' ' ? t('spaceLabel') : val}`);
+    });
+
+    document.getElementById('btnBackspace').addEventListener('click', () => {
+      state.decodedText = state.decodedText.slice(0, -1);
+      renderOutput();
+    });
+
+    document.getElementById('btnClearOutput').addEventListener('click', () => {
+      state.decodedText = '';
+      renderOutput();
+      showToast(t('toastCleared'));
+    });
+
+    document.getElementById('btnCopyOutput').addEventListener('click', () => {
+      if (!state.decodedText) {
+        showToast(t('toastCopyFail'), true);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = state.decodedText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(t('toastCopied'));
+      } catch (e) {
+        showToast(t('toastCopyFail'), true);
+      }
+      document.body.removeChild(ta);
+    });
+
+    /*************************************************************************
+     * 10. GENERATOR (NO #000000 BLACK)
+     *************************************************************************/
+    const genGrid = document.getElementById('genGrid');
+    const genCells = [];
+
+    function initGeneratorGrid() {
+      for (let i = 0; i < 9; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rounded-sm flex items-center justify-center font-mono text-sm font-bold transition';
+        btn.addEventListener('click', () => {
+          state.genBits[i] = state.genBits[i] ? 0 : 1;
+          renderGeneratorGrid();
+        });
+        genGrid.appendChild(btn);
+        genCells.push(btn);
+      }
+      renderGeneratorGrid();
+    }
+
+    function renderGeneratorGrid() {
+      if (!genCells.length) return;
+      for (let i = 0; i < 9; i++) {
+        const isDark = state.genBits[i] === 1;
+        const btn = genCells[i];
+        if (isDark) {
+          btn.style.backgroundColor = '#181C22';
+          btn.style.color = 'var(--accent-main)';
+          btn.style.border = '2px solid var(--accent-main)';
+          btn.textContent = '1';
+        } else {
+          btn.style.backgroundColor = '#F4F6F9';
+          btn.style.color = '#151921';
+          btn.style.border = '1px solid #C8D0DC';
+          btn.textContent = '0';
+        }
+      }
+      const dec = bitsToDecimal(state.genBits);
+      document.getElementById('genBitsText').textContent = formatBits(state.genBits);
+      document.getElementById('genDecimalText').textContent = String(dec);
+      document.getElementById('genCharText').textContent = decodeDecimal(dec);
+    }
+
+    document.getElementById('btnResetGenGrid').addEventListener('click', () => {
+      state.genBits = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      renderGeneratorGrid();
+    });
+
+    function downloadPatternPng(bits, label) {
+      const size = 480;
+      const pad = 40;
+      const gridSize = size - pad * 2;
+      const cell = gridSize / 3;
+
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size + 56;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      for (let r = 0; r < 3; r++) {
+        for (let col = 0; col < 3; col++) {
+          const bit = bits[r * 3 + col];
+          ctx.fillStyle = bit === 1 ? '#181C22' : '#F8FAFC';
+          ctx.fillRect(pad + col * cell, pad + r * cell, cell, cell);
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(pad + col * cell, pad + r * cell, cell, cell);
+        }
+      }
+
+      ctx.strokeStyle = '#181C22';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(pad, pad, gridSize, gridSize);
+
+      ctx.fillStyle = '#181C22';
+      ctx.font = 'bold 22px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Sky9code ${formatBits(bits)} | ${label}`, size / 2, size + 24);
+
+      const link = document.createElement('a');
+      link.download = `sky9code-${bits.join('')}.png`;
+      link.href = c.toDataURL('image/png');
+      link.click();
+    }
+
+    document.getElementById('btnDownloadSinglePng').addEventListener('click', () => {
+      const dec = bitsToDecimal(state.genBits);
+      downloadPatternPng(state.genBits, decodeDecimal(dec));
+    });
+
+    document.getElementById('btnGenerateSequence').addEventListener('click', () => {
+      const raw = document.getElementById('genTextInput').value.toUpperCase();
+      const container = document.getElementById('genSequenceCards');
+      container.innerHTML = '';
+
+      if (!raw) {
+        showToast(t('toastEnterText'), true);
+        return;
+      }
+
+      const revMap = {};
+      Object.entries(state.mapping).forEach(([dec, ch]) => {
+        revMap[String(ch).toUpperCase()] = Number(dec);
+      });
+
+      for (const ch of raw) {
+        if (!Object.prototype.hasOwnProperty.call(revMap, ch)) continue;
+        const dec = revMap[ch];
+        const bits = decimalToBits(dec);
+
+        const card = document.createElement('div');
+        card.className = 'p-2 rounded-sm app-input border flex flex-col items-center gap-1 cursor-pointer';
+        card.title = t('btnDownloadPng');
+
+        const grid = document.createElement('div');
+        grid.className = 'w-full aspect-square grid grid-cols-3 border border-str';
+        bits.forEach((b) => {
+          const sq = document.createElement('div');
+          sq.style.backgroundColor = b === 1 ? '#181C22' : '#F4F6F9';
+          sq.style.border = '1px solid #CBD5E1';
+          grid.appendChild(sq);
+        });
+
+        const label = document.createElement('div');
+        label.className = 'text-xs font-bold';
+        label.textContent = ch === ' ' ? '␣' : ch;
+
+        const sub = document.createElement('div');
+        sub.className = 'text-[9px] font-mono text-mut';
+        sub.textContent = bits.join('');
+
+        card.appendChild(grid);
+        card.appendChild(label);
+        card.appendChild(sub);
+        card.addEventListener('click', () => downloadPatternPng(bits, ch === ' ' ? 'SPACE' : ch));
+        container.appendChild(card);
+      }
+
+      if (!container.children.length) {
+        showToast(t('toastNoMatch'), true);
+      }
+    });
+
+    /*************************************************************************
+     * 11. MAPPING TABLE MANAGEMENT
+     *************************************************************************/
+    const mappingTableBody = document.getElementById('mappingTableBody');
+    const mappingCountBadge = document.getElementById('mappingCountBadge');
+    const mapSearchInput = document.getElementById('mapSearchInput');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function renderMappingTable() {
+      const q = (mapSearchInput.value || '').trim().toLowerCase();
+      const entries = Object.entries(state.mapping).sort((a, b) => Number(a[0]) - Number(b[0]));
+      mappingCountBadge.textContent = String(entries.length);
+
+      mappingTableBody.innerHTML = '';
+      entries.forEach(([decStr, ch]) => {
+        const dec = Number(decStr);
+        const bitStr = decimalToBits(dec).join('');
+        const displayCh = ch === ' ' ? `␣ (${t('spaceLabel')})` : ch;
+
+        if (q && !decStr.includes(q) && !bitStr.includes(q) && !displayCh.toLowerCase().includes(q)) {
+          return;
+        }
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-2.5 font-mono text-sec">${dec}</td>
+          <td class="py-2 px-2.5 font-mono text-accent-val font-semibold">${formatBits(decimalToBits(dec))}</td>
+          <td class="py-2 px-2.5 font-semibold">${escapeHtml(displayCh)}</td>
+          <td class="py-2 px-2.5 text-right">
+            <button type="button" data-del="${dec}" class="text-xs font-semibold px-2 py-0.5 rounded-sm" style="color: var(--danger-main);">${t('thDel')}</button>
+          </td>
+        `;
+        tr.querySelector('button[data-del]').addEventListener('click', () => {
+          delete state.mapping[dec];
+          saveMapping();
+          renderMappingTable();
+          showToast(t('toastDeletedRule'));
+        });
+        mappingTableBody.appendChild(tr);
+      });
+    }
+
+    mapSearchInput.addEventListener('input', renderMappingTable);
+
+    document.getElementById('btnSaveMapEntry').addEventListener('click', () => {
+      const rawKey = document.getElementById('mapKeyInput').value.trim().replace(/\s+/g, '');
+      const rawVal = document.getElementById('mapValInput').value;
+
+      if (!rawKey || !rawVal) {
+        showToast(t('toastInvalidRule'), true);
+        return;
+      }
+
+      let dec = NaN;
+      if (/^[01]{9}$/.test(rawKey)) {
+        dec = parseInt(rawKey, 2);
+      } else if (/^\d+$/.test(rawKey)) {
+        dec = Number(rawKey);
+      }
+
+      if (Number.isNaN(dec) || dec < 0 || dec > 511) {
+        showToast(t('toastInvalidRule'), true);
+        return;
+      }
+
+      state.mapping[dec] = rawVal;
+      saveMapping();
+      renderMappingTable();
+      document.getElementById('mapKeyInput').value = '';
+      document.getElementById('mapValInput').value = '';
+      showToast(t('toastSavedRule'));
+    });
+
+    document.getElementById('btnResetDefaultMap').addEventListener('click', () => {
+      state.mapping = buildDefaultMapping();
+      saveMapping();
+      renderMappingTable();
+      showToast(t('toastResetMap'));
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.mapping, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sky9code-mapping.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t('toastExported'));
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          state.mapping = parsed;
+          saveMapping();
+          renderMappingTable();
+          showToast(t('toastImported'));
+        } catch (err) {
+          showToast(t('toastBadJson'), true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    /*************************************************************************
+     * 12. INITIALIZATION
+     *************************************************************************/
+    initGuideGrid();
+    initGeneratorGrid();
+    switchTab('scanner');
+    applyLanguage();
+
+    let introAlreadySeen = false;
+    try {
+      introAlreadySeen = localStorage.getItem(KEYS.introDone) === '1';
+    } catch (e) {
+      introAlreadySeen = false;
+    }
+
+    if (!introAlreadySeen) {
+      openIntro(1);
+    }
+  </script>
+</body>
+</html>

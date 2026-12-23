@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Sky's App !!!</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="site-header">
+      <div>
+        <h1>Explore Sky's App !!!</h1>
+        <p class="subtitle">Official apps, web tools &amp; APK downloads by Stellan Skyeto</p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="btn btn-secondary" type="button">Light Mode</button>
+        <a href="/" class="btn btn-secondary">&larr; Home</a>
+      </div>
+    </header>
+
+    <!-- Search & Filter -->
+    <section class="toolbar">
+      <input id="searchInput" type="text" class="search-input" placeholder="Search apps (e.g. Sky9code)..." />
+      <div id="filterGroup" class="filter-group">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="tool" type="button">Tools</button>
+        <button class="filter-btn" data-filter="upcoming" type="button">Coming Soon</button>
+      </div>
+    </section>
+
+    <!-- App Grid (Rendered by app.js) -->
+    <main id="appGrid" class="app-grid"></main>
+
+    <footer class="site-footer">
+      Made by Nguyễn Minh Quân (Stellan Skyeto)
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

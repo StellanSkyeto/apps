@@ -7,8 +7,8 @@ const APPS = [
     tag: "9-Bit Tool",
     description:
       "Scan and generate 9-cell (3x3, 9-bit) secret language codes via camera, image upload, or manual keypad.",
-    webUrl: "./sky9code-v1.0.0.html",
-    apkUrl: "./sky9code-v1.0.0.apk",
+    webUrl: "./Sky9code-v1.0.0.html",
+    apkUrl: "./Sky9code_v1.0.0.apk",
     apkFilename: "sky9code-v1.0.0.apk",
     iconPattern: [1, 0, 1, 0, 1, 0, 1, 1, 0]
   },
